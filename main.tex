@@ -1,0 +1,121 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[margin=1in]{geometry}
+\usepackage{float}
+\usepackage{siunitx}
+\graphicspath{ {./images/} }
+
+\bibliographystyle{ieeetr}
+
+\title{IKV2 final project}
+\author{Filip Rechtorík}
+\date{August 2023}
+
+\twocolumn
+\setlength{\columnsep}{2em}
+\setlength{\parskip}{0.5em}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+In this project, we tried to recreate the results of the article \textit{The role of inhibition in generating and controlling Parkinson’s disease oscillations in the basal ganglia} \cite{parkinson_disease_DBN}.
+
+Parkinson’s disease (PD) is a prominent brain disorder, characterized by a host of motor and cognitive dysfunctions, caused by dopamine depletion in the basal ganglia (BG). A distinctive feature of PD is the presence of aberrant oscillations (12–30 Hz, $\beta$-band) of the local field potential in the subthalamo-pallidal (STN-GPe) network. \cite{parkinson_disease_DBN}
+
+The authors of the article performed numerical simulations using the NEST simulation software \cite{NEST} to confirm the prediction that increased inhibition to the inhibitory neurons of GPe, or increased excitation to the excitatory neurons of STN, will trigger the aberrant oscillations. 
+
+The simulations also showed that inhibition of the excitatory neurons in STN using deep brain stimulation (DBS) stops the aberrant oscillations in the STN-GPe network. For a visual representation of the STN-GPe network, refer to figure \ref{STN-GPe}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=12cm]{images/GPE-STN.png}
+    \caption{The STN-GPe network \cite{stn-gpe}}
+    \label{STN-GPe}
+\end{figure}
+
+\section{Simulation}
+
+We performed a scaled-down version of the original experiment. We used only 800 neurons (300 STN, 500 GPe), compared to the 3000 neurons in the original experiment.
+
+Settings from the original experiment were mostly kept the same, with the following four exceptions:
+\begin{enumerate}
+    \item We used membrane capacitance of 30pF
+    \item Spiking threshold was a constant $-60$mV
+    \item STN-GPe and STN-STN neurons were connected with a fixed indegree 50 \footnote{indigree of 50 sets the exact number of incoming connections for each neuron to exactly 50.}
+    \item GPe-STN and GPe-GPe neurons were connected with a fixed indegree 30
+\end{enumerate}
+
+The cortical and striatal inputs were modeled by an 800Hz Poisson generator, which connects to the GPe with a weight of 40pA and to the STN with a weight of 65pA.
+
+\newpage
+
+At 800ms into the simulation, an 800Hz Poisson generator starts inhibiting the neurons in GPe with a weight of -5pA. This increased inhibition of inhibitory neurons in GPe triggers the $\beta$-band oscillations in the STN-GPe network.
+
+Then, at 1200ms, the deep brain stimulation (DBS) is initiated using a direct current generator with the current of -180pA, connected to all neurons in the STN. This action stops the aberrant $\beta$-band oscillations in the STN-GPe network.
+
+Eventually at 1700ms, both of these inputs are stopped and the network returns to the default state.
+
+This allows us to observe the simulation in 3 different states:
+\begin{enumerate}
+    \item No additional input (0–0.8s)
+    \item Inhibition of GPe (0.8–1.2ms)
+    \item Inhibition of GPe and DBS of STN (1.2–1.7s)
+\end{enumerate}
+
+Finally, we examine the sensitivity of the results by varying the current of the DBS.
+
+\section{Results}
+
+The experiments confirm that the increased inhibition of GPe initiates the $\beta$-band oscillations and that the following deep brain stimulation eliminates those aberrant oscillations from the STN-GPe network. From figures \ref{1_spike_graph} and \ref{2_mean_firing_rates}, we can see that while the aberrant oscillations ceaced, the firing rates of GPe remained reduced compared to normal function.
+
+Figure \ref{3_power_spectrogram} shows the power spectrum throughout the whole duration of the experiment. It confirms that the aberrant oscillations during the second phase of the experiment do indeed lie in the $\beta$-band. Figure \ref{4_auto_correlation} shows auto-correlation during all 3 phases of the experiment, which also confirms that the oscillations are in the $\beta$-band, and demonstrates that the activity during DBS differs significantly from activity during normal brain function.
+ 
+For the last part of the experiment, the average firing rate of both populations of neurons was recorded while varying the DC current of the deep brain stimulation (figure \ref{5_mean_firing_rate_by_amplitude}). The results show that any current higher than -175pA is sufficient, while currents lower than that have almost no effect on the aberrant oscillations.
+\newpage
+
+\begin{figure}[H]
+    \centering
+    \hspace*{-0.4cm}
+    \includegraphics[width=10cm]{images/1_spike_graph_3_1.png}
+    \caption{Raster plot of spikes. Yellow zone indicates the inhibition of GPe. Green zone indicates the inhibition of GPe together with DBS of STN.}
+    \label{1_spike_graph}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{images/2_mean_firing_rates_3.png}
+    \caption{Mean firing rates of the two population. Yellow zone indicates the inhibition of GPe. Green zone indicates the inhibition of GPe together with DBS of STN.}
+    \label{2_mean_firing_rates}
+\end{figure}
+
+
+\begin{figure}[H]
+    \centering
+    \hspace*{-1.5cm}
+    \includegraphics[width=10cm]{images/3_power_spectrogram_3_1.png}
+    \caption{Power spectrogram of population firing rate throughout the whole experiment. The aberrant oscillations start with the increased inhibition of the GPe and stop with the introduction of DBS.}
+    \label{3_power_spectrogram}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \hspace*{-1.5cm}
+    \includegraphics[width=10cm]{images/4_auto_correlation_3_1.png}
+    \caption{Auto-correlation of population firing rate during all 3 phases of the experiment. Notice that the regular function before inhibiting GPe quite differs from the function during DBS.}
+    \label{4_auto_correlation}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \hspace*{-0.25cm}
+    \includegraphics[width=10cm]{images/5_mean_firing_rate_by_amplitude.png}
+    \caption{Average firing rates for different settings of DC current during DBS.}
+    \label{5_mean_firing_rate_by_amplitude}
+\end{figure}
+
+\bibliography{citations}
+
+\end{document}
